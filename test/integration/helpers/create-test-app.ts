@@ -10,6 +10,7 @@ import { AllExceptionsFilter } from '../../../src/common/filters/all-exceptions.
 import { ResponseInterceptor } from '../../../src/common/interceptors/response.interceptor.js';
 import { AuthGuard } from '../../../src/modules/auth/guards/auth.guard.js';
 import { AccessTokenModule } from '../../../src/modules/access-token/access-token.module.js';
+import { ChatModule } from '../../../src/modules/chat/chat.module.js';
 
 export async function createTestApp(): Promise<INestApplication> {
     const module = Test.createTestingModule({
@@ -22,6 +23,7 @@ export async function createTestApp(): Promise<INestApplication> {
             }),
             AuthModule,
             AccessTokenModule,
+            ChatModule,
         ],
         providers: [
             { provide: APP_FILTER, useClass: AllExceptionsFilter },

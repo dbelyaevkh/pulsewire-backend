@@ -9,11 +9,16 @@ import { RefreshToken } from '../../modules/auth-session/entities/refresh-token.
 // Migrations
 import { CreateUsers1795536190147 } from './migrations/1795536190147-CreateUsers.js';
 import { CreateAuthTables1795698974878 } from './migrations/1795698974878-CreateAuthTables.js';
+import { UsersAddChatJoinedAt1796133655587 } from './migrations/1796133655587-UsersAddChatJoinedAt.js';
 
 export function createPostgresDataSource(dsn: string): DataSource {
     return new DataSource({
         ...makePostgresOptions(dsn),
         entities: [User, AuthSession, RefreshToken],
-        migrations: [CreateUsers1795536190147, CreateAuthTables1795698974878],
+        migrations: [
+            CreateUsers1795536190147,
+            CreateAuthTables1795698974878,
+            UsersAddChatJoinedAt1796133655587,
+        ],
     });
 }

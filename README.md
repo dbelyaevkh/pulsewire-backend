@@ -147,13 +147,28 @@ After starting the application, open [Swagger UI](http://127.0.0.1:3000/swagger)
 4. Send `POST {{baseUrl}}/auth/register` with the sample JSON body. Use an
    unused email for each successful registration (`201 Created`). Reusing an
    email returns `409 Conflict`.
+5. Send **Auth → auth/login** with the same credentials. The request saves
+   the access token to the active environment.
+6. Send **Chat → chat/participants**. The request sends the saved access token
+   as a Bearer token. A request without a valid access token returns `401 Unauthorized`.
 
 To target a different server or port, set `baseUrl` in the selected environment
 without a trailing slash. Keep tokens and passwords out of committed exports.
 
+### Chat participants
+
+`GET /chat/participants` returns `id` and `email` for users with a recorded
+chat join and excludes the authenticated caller. A successful response has
+an empty `data` array when there are no other participants.
+
+Registration leaves `chat_joined_at` unset. Recording the first join from
+WebSocket and reporting the current online status are planned. To exercise a
+non-empty response now, set `chat_joined_at` on a second test user in local
+PostgreSQL after applying the migrations.
+
 ### PostgreSQL migrations
 
-The migration command reads `POSTGRES_DSN` from the environment or `.env`. Run the following commands from the repository root to apply pending migrations. The `CreateUsers` migration creates the `users` table and its unique email constraint.
+The migration command reads `POSTGRES_DSN` from the environment or `.env`. Run the following commands from the repository root to apply pending migrations. `CreateUsers` creates the `users` table and its unique email constraint. `UsersAddChatJoinedAt` adds the nullable `chat_joined_at` column.
 
 ```sh
 npm run build

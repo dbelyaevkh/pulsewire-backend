@@ -1,0 +1,11 @@
+$kind: http-request
+name: chat/participants
+description: |-
+  Returns the ID and email of each user with a recorded chat join, excluding the authenticated caller. The response is 200 with an empty data array when there are no other participants.
+
+  Run Auth → auth/login first to populate accessToken in the active environment. An absent or invalid access token returns 401.
+url: "{{baseUrl}}/chat/participants"
+method: GET
+headers:
+  Authorization: Bearer {{accessToken}}
+order: 1000
