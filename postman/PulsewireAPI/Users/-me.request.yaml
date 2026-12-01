@@ -1,0 +1,8 @@
+$kind: http-request
+name: /me
+description: Returns the profile of the currently authenticated user. Requires a valid `accessToken` in the environment, passed as a Bearer token in the Authorization header.
+url: "{{baseUrl}}/users/me"
+method: GET
+headers:
+  Authorization: Bearer {{accessToken}}
+order: 1000

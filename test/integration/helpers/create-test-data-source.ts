@@ -1,12 +1,12 @@
 import { config as loadEnv } from 'dotenv';
-import { postgresDsnSchema } from '../../../src/config/app.config.js';
+import { postgresDsnSchema } from '../../../src/config/database.config.js';
 import { DataSource } from 'typeorm';
 import { createPostgresDataSource } from '../../../src/database/postgres/create-postgres-data-source.js';
 
 export function createTestDataSource(): DataSource {
     loadEnv({ path: '.env.test' });
 
-    const dsn = postgresDsnSchema.parse(process.env.POSTGRES_TEST_DSN);
+    const dsn = postgresDsnSchema.parse(process.env.POSTGRES_DSN);
 
     const url = new URL(dsn);
 

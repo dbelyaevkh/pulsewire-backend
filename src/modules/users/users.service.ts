@@ -25,7 +25,7 @@ export class UsersService {
         }
     }
 
-    async findByEmailWithPassword(email: string) {
+    async findByEmailWithPassword(email: string): Promise<User | null> {
         return this.usersRepository
             .createQueryBuilder('user')
             .addSelect('user.passwordHash')

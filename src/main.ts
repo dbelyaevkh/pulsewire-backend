@@ -26,6 +26,7 @@ async function bootstrap() {
             .setTitle('Pulsewire API')
             .setDescription('Pulsewire backend API')
             .setVersion('0.0.1')
+            .addBearerAuth()
             .build();
 
         const documentFactory = () =>

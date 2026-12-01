@@ -1,0 +1,22 @@
+$kind: http-request
+name: auth/refresh
+description: Issues a new token pair using a valid refresh token. Automatically updates `accessToken` and `refreshToken` in the active environment. Use this when the access token has expired without requiring the user to log in again.
+url: '{{baseUrl}}/auth/refresh'
+method: POST
+body:
+    type: json
+    content: |-
+        {
+            "refreshToken": "{{refreshToken}}"
+        }
+scripts:
+    - type: afterResponse
+      code: |-
+          if (pm.response.code >= 200 && pm.response.code < 300) {
+              const { accessToken, refreshToken } = pm.response.json().data;
+
+              pm.environment.set('accessToken', accessToken);
+              pm.environment.set('refreshToken', refreshToken);
+          }
+      language: text/javascript
+order: 2419

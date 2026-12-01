@@ -9,6 +9,11 @@ const BASE_CONFIG = {
     POSTGRES_DSN: 'postgresql://user:password@localhost:5432/pulsewire',
     MONGO_DSN:
         'mongodb://user:password@localhost:27017/pulsewire?authSource=admin',
+    JWT_ACCESS_SECRET:
+        'a8e40c7f913bd26c5f087be41d9c630a72e6b9d4c183f05e96aa437bc82d157f',
+    JWT_ACCESS_ISSUER: 'pulsewire',
+    JWT_ACCESS_AUDIENCE: 'pulsewire-api',
+    JWT_ACCESS_TTL_SECONDS: '900',
 };
 
 describe('loadConfig', () => {
@@ -24,6 +29,11 @@ describe('loadConfig', () => {
                     'postgresql://user:password@localhost:5432/pulsewire',
                 MONGO_DSN:
                     'mongodb://user:password@localhost:27017/pulsewire?authSource=admin',
+                JWT_ACCESS_SECRET:
+                    'a8e40c7f913bd26c5f087be41d9c630a72e6b9d4c183f05e96aa437bc82d157f',
+                JWT_ACCESS_ISSUER: 'pulsewire',
+                JWT_ACCESS_AUDIENCE: 'pulsewire-api',
+                JWT_ACCESS_TTL_SECONDS: 900,
             });
 
             expect(typeof result.PORT).toBe('number');
@@ -198,5 +208,126 @@ describe('loadConfig', () => {
 
             expect(act).toThrow(AppConfigError);
         });
+    });
+
+    describe('JWT', () => {
+        it('rejects invalid JWT_ACCESS_SECRET', () => {
+            const invalidJwtAccessSecret =
+                'a8e40c7f913bd26c5f087be41d9c630a72e6b9d4c183f05e96aa437bc82d15gf';
+
+            const act = () =>
+                loadConfig(
+                    {
+                        ...BASE_CONFIG,
+                        JWT_ACCESS_SECRET: invalidJwtAccessSecret,
+                    },
+                    [],
+                );
+
+            expect(act).toThrow(AppConfigError);
+        });
+
+        it('rejects empty JWT_ACCESS_SECRET', () => {
+            const emptyJwtAccessSecret = '';
+
+            const act = () =>
+                loadConfig(
+                    {
+                        ...BASE_CONFIG,
+                        JWT_ACCESS_SECRET: emptyJwtAccessSecret,
+                    },
+                    [],
+                );
+
+            expect(act).toThrow(AppConfigError);
+        });
+
+        it('rejects missing JWT_ACCESS_SECRET', () => {
+            const config: Partial<typeof BASE_CONFIG> = { ...BASE_CONFIG };
+
+            delete config.JWT_ACCESS_SECRET;
+
+            const act = () => loadConfig(config, []);
+
+            expect(act).toThrow(AppConfigError);
+        });
+
+        it('rejects empty JWT_ACCESS_ISSUER', () => {
+            const emptyJwtAccessIssuer = '';
+
+            const act = () =>
+                loadConfig(
+                    {
+                        ...BASE_CONFIG,
+                        JWT_ACCESS_ISSUER: emptyJwtAccessIssuer,
+                    },
+                    [],
+                );
+
+            expect(act).toThrow(AppConfigError);
+        });
+
+        it('rejects missing JWT_ACCESS_ISSUER', () => {
+            const config: Partial<typeof BASE_CONFIG> = { ...BASE_CONFIG };
+
+            delete config.JWT_ACCESS_ISSUER;
+
+            const act = () => loadConfig(config, []);
+
+            expect(act).toThrow(AppConfigError);
+        });
+
+        it('rejects empty JWT_ACCESS_AUDIENCE', () => {
+            const emptyJwtAccessAudience = '';
+
+            const act = () =>
+                loadConfig(
+                    {
+                        ...BASE_CONFIG,
+                        JWT_ACCESS_AUDIENCE: emptyJwtAccessAudience,
+                    },
+                    [],
+                );
+
+            expect(act).toThrow(AppConfigError);
+        });
+
+        it('rejects missing JWT_ACCESS_AUDIENCE', () => {
+            const config: Partial<typeof BASE_CONFIG> = { ...BASE_CONFIG };
+
+            delete config.JWT_ACCESS_AUDIENCE;
+
+            const act = () => loadConfig(config, []);
+
+            expect(act).toThrow(AppConfigError);
+        });
+
+        it('defaults to 900 seconds when JWT_ACCESS_TTL_SECONDS is missing', () => {
+            const config: Partial<typeof BASE_CONFIG> = {
+                ...BASE_CONFIG,
+            };
+
+            delete config.JWT_ACCESS_TTL_SECONDS;
+
+            const result = loadConfig(config, []);
+
+            expect(result.JWT_ACCESS_TTL_SECONDS).toBe(900);
+        });
+
+        it.each(['0', '3000.5', '0x10', '1e3'])(
+            'rejects invalid JWT_ACCESS_TTL_SECONDS=%s',
+            (jwtAccessTtlSeconds) => {
+                const act = () =>
+                    loadConfig(
+                        {
+                            ...BASE_CONFIG,
+                            JWT_ACCESS_TTL_SECONDS: jwtAccessTtlSeconds,
+                        },
+                        [],
+                    );
+
+                expect(act).toThrow(AppConfigError);
+            },
+        );
     });
 });

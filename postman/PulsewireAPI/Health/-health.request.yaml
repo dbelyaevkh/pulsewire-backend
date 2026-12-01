@@ -1,5 +1,6 @@
 $kind: http-request
 name: /health
+description: Checks whether the API server is up and running. Returns a simple status response confirming service availability. Use this before running other requests to verify connectivity.
 url: "{{baseUrl}}/health"
 method: GET
 order: 1000

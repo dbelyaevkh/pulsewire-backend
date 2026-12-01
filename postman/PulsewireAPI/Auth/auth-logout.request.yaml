@@ -1,0 +1,20 @@
+$kind: http-request
+name: auth/logout
+description: Revokes the session's refresh tokens. Previously issued access tokens remain valid until they expire. After a 204 response, Postman clears `accessToken` and `refreshToken` from the active environment.
+url: "{{baseUrl}}/auth/logout"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "refreshToken": "{{refreshToken}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      if (pm.response.code === 204) {
+          pm.environment.unset('accessToken');
+          pm.environment.unset('refreshToken');
+      }
+    language: text/javascript
+order: 3000

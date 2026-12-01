@@ -1,7 +1,7 @@
 import { config as loadEnv } from 'dotenv';
 import { createPostgresDataSource } from './create-postgres-data-source.js';
 
-import { postgresDsnSchema } from '../../config/app.config.js';
+import { postgresDsnSchema } from '../../config/database.config.js';
 
 loadEnv({ path: '.env' });
 
