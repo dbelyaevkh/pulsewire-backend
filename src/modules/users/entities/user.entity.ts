@@ -22,4 +22,7 @@ export class User {
 
     @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
     createdAt!: Date;
+
+    @Column({ name: 'chat_joined_at', type: 'timestamptz', nullable: true })
+    chatJoinedAt!: Date | null;
 }

@@ -10,6 +10,7 @@ import { ResponseInterceptor } from './common/interceptors/response.interceptor.
 import { AuthGuard } from './modules/auth/guards/auth.guard.js';
 import { AccessTokenModule } from './modules/access-token/access-token.module.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { ChatModule } from './modules/chat/chat.module.js';
 
 @Module({
     imports: [
@@ -23,6 +24,7 @@ import { UsersModule } from './modules/users/users.module.js';
         AuthModule,
         AccessTokenModule,
         UsersModule,
+        ChatModule,
     ],
     providers: [
         { provide: APP_FILTER, useClass: AllExceptionsFilter },

@@ -1,0 +1,3 @@
+$kind: collection
+description: Use Auth → auth/login before requesting the chat participant list.
+order: 1000

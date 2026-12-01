@@ -1,7 +1,17 @@
 import { applyDecorators, type Type } from '@nestjs/common';
 import { ApiExtraModels, ApiResponse, getSchemaPath } from '@nestjs/swagger';
 
-export function ApiSuccessResponse(status: number, model: Type<unknown>) {
+type ApiSuccessResponseOption = {
+    isArray?: boolean;
+};
+
+export function ApiSuccessResponse(
+    status: number,
+    model: Type<unknown>,
+    { isArray = false }: ApiSuccessResponseOption = {},
+) {
+    const itemSchema = { $ref: getSchemaPath(model) };
+
     return applyDecorators(
         ApiExtraModels(model),
         ApiResponse({
@@ -11,7 +21,9 @@ export function ApiSuccessResponse(status: number, model: Type<unknown>) {
                 required: ['success', 'data', 'error'],
                 properties: {
                     success: { type: 'boolean', enum: [true] },
-                    data: { $ref: getSchemaPath(model) },
+                    data: isArray
+                        ? { type: 'array', items: itemSchema }
+                        : itemSchema,
                     error: { type: 'string', nullable: true, enum: [null] },
                 },
             },

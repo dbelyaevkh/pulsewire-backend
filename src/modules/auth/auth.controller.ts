@@ -45,7 +45,7 @@ export class AuthController {
     @ApiOperation({
         summary: 'Log out',
         description:
-            'Revokes the session\'s refresh tokens. Previously issued access tokens remain valid until they expire.',
+            "Revokes the session's refresh tokens. Previously issued access tokens remain valid until they expire.",
     })
     @ApiNoContentResponse({ description: 'Logged out successfully' })
     @ApiErrorResponse(HttpStatus.UNAUTHORIZED, 'Invalid refresh token')

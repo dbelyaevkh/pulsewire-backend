@@ -36,4 +36,13 @@ export class UsersService {
     async findById(id: string): Promise<User | null> {
         return this.usersRepository.findOneBy({ id });
     }
+
+    async getChatJoinedUsersExcludingId(userId: string): Promise<User[]> {
+        return this.usersRepository
+            .createQueryBuilder('user')
+            .where('user.id != :userId AND user.chatJoinedAt IS NOT NULL', {
+                userId,
+            })
+            .getMany();
+    }
 }
