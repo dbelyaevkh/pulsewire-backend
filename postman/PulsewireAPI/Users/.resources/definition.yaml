@@ -1,0 +1,8 @@
+$kind: collection
+description: |-
+  Contains endpoints for interacting with user resources.
+
+  - **GET /users/me** – retrieve the profile of the currently authenticated user. Requires a valid `accessToken` in the environment (obtained via the Auth → Login request).
+      
+
+  Make sure to complete the login flow in the Auth folder before sending requests here, as all endpoints require a Bearer token.

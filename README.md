@@ -112,13 +112,19 @@ cp -n .env.example .env
 
 Edit `.env` and replace `YOUR_PASSWORD` in `POSTGRES_DSN` and `MONGO_DSN` with the corresponding container passwords. Percent-encode reserved URL characters in the passwords, such as `@` as `%40` and `#` as `%23`.
 
+Generate a local JWT signing secret and paste the 64-character output into `JWT_ACCESS_SECRET` in `.env`. Keep the example values for `JWT_ACCESS_ISSUER`, `JWT_ACCESS_AUDIENCE`, and `JWT_ACCESS_TTL_SECONDS` for local development.
+
+```sh
+openssl rand -hex 32
+```
+
 Apply the [PostgreSQL migrations](#postgresql-migrations) before starting the development server.
 
 ```sh
 npm run start:dev
 ```
 
-Alternatively, build the application and pass its configuration through command-line arguments:
+Alternatively, build the application and override selected `.env` settings with command-line arguments:
 
 ```sh
 npm run build && node dist/main.js --host=127.0.0.1 --port=4000 --app-name=pulsewire-backend --postgres-dsn=postgresql://pulsewire_app:YOUR_PASSWORD@127.0.0.1:15432/pulsewire --mongo-dsn='mongodb://pulsewire:YOUR_PASSWORD@127.0.0.1:27017/pulsewire?authSource=admin'
@@ -186,7 +192,15 @@ docker exec pulsewire-postgres createdb -U pulsewire_app --owner=pulsewire_test_
 cp -n .env.test.example .env.test
 ```
 
-In `.env.test`, set `POSTGRES_TEST_DSN` to the connection string for `pulsewire_test`. Replace `YOUR_PASSWORD` with the test role password and percent-encode reserved URL characters. Vitest applies pending PostgreSQL migrations to the test database during integration setup.
+In `.env.test`, set `POSTGRES_DSN` to the connection string for `pulsewire_test`. Replace `YOUR_PASSWORD` with the test role password and percent-encode reserved URL characters. Keep the example `MONGO_DSN` for configuration validation. The integration tests only connect to PostgreSQL.
+
+Generate a test secret and paste the 64-character output into `JWT_ACCESS_SECRET` in `.env.test`.
+
+```sh
+openssl rand -hex 32
+```
+
+Vitest applies pending PostgreSQL migrations to the test database during integration setup.
 
 ```sh
 npm test -- --project integration

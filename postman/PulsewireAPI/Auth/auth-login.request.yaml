@@ -1,0 +1,23 @@
+$kind: http-request
+name: auth/login
+description: Authenticates a user with email and password. On success, automatically saves the returned `accessToken` and `refreshToken` to the active environment for use in subsequent requests.
+url: '{{baseUrl}}/auth/login'
+method: POST
+body:
+    type: json
+    content: |-
+        {
+          "email": "postman-register@example.com",
+          "password": "test-password"
+        }
+scripts:
+    - type: afterResponse
+      code: |-
+          if (pm.response.code >= 200 && pm.response.code < 300) {
+              const { accessToken, refreshToken } = pm.response.json().data;
+
+              pm.environment.set('accessToken', accessToken);
+              pm.environment.set('refreshToken', refreshToken);
+          }
+      language: text/javascript
+order: 2000

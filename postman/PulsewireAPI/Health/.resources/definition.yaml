@@ -1,2 +1,4 @@
 $kind: collection
-order: 1000
+description: |-
+  Contains health check endpoints used to verify that the API server is up and running.
+  Use these requests to confirm service availability and basic connectivity before running other workflows.

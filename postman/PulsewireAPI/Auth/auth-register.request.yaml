@@ -1,12 +1,13 @@
 $kind: http-request
 name: auth/register
-url: "{{baseUrl}}/auth/register"
+description: Creates a new user account with the provided email and password. No authentication is required. Run this once to set up a test user before proceeding with login.
+url: '{{baseUrl}}/auth/register'
 method: POST
 body:
-  type: json
-  content: |-
-    {
-      "email": "postman-register@example.com",
-      "password": "test-password"
-    }
+    type: json
+    content: |-
+        {
+          "email": "postman-register@example.com",
+          "password": "test-password"
+        }
 order: 1000

@@ -1,2 +1,16 @@
 $kind: collection
-order: 2000
+description: |-
+  Covers the full authentication lifecycle for the Pulsewire API.
+
+  Includes the following endpoints:
+
+  - **Register** – create a new user account.
+      
+  - **Login** – authenticate with email and password; automatically stores the returned `accessToken` and `refreshToken` in the active environment.
+      
+  - **Refresh** – exchange a valid refresh token for a new token pair; updates the environment variables automatically.
+      
+  - **Logout** – revokes the session's refresh tokens. Previously issued access tokens remain valid until they expire. Postman clears both token variables after a 204 response.
+      
+
+  Run these requests in order (Register → Login) to bootstrap authentication before exercising any protected endpoints in other folders.
