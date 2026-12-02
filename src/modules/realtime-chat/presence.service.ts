@@ -12,10 +12,7 @@ export class PresenceService {
     private readonly bySocket = new Map<WebSocket, SocketAuthState>();
 
     add(userId: string, expiresAt: number, client: WebSocket): boolean {
-        const socketAuthState: SocketAuthState | undefined =
-            this.bySocket.get(client);
-
-        if (socketAuthState && socketAuthState.userId !== userId) {
+        if (!this.canAuthenticate(client, userId)) {
             return false;
         }
 
@@ -60,5 +57,10 @@ export class PresenceService {
         });
 
         return filtered;
+    }
+
+    canAuthenticate(client: WebSocket, userId: string): boolean {
+        const state = this.bySocket.get(client);
+        return state === undefined || state.userId === userId;
     }
 }

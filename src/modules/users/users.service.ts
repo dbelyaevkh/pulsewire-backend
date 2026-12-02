@@ -1,7 +1,7 @@
 import { Injectable, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User, USERS_EMAIL_UNIQUE } from './entities/user.entity.js';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import { isUniqueViolation } from '../../common/utils/db-errors.js';
 
 @Injectable()
@@ -44,5 +44,12 @@ export class UsersService {
                 userId,
             })
             .getMany();
+    }
+
+    async updateChatJoinedAtIfNeeded(userId: string): Promise<void> {
+        await this.usersRepository.update(
+            { id: userId, chatJoinedAt: IsNull() },
+            { chatJoinedAt: new Date() },
+        );
     }
 }

@@ -12,8 +12,11 @@ import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { type INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import request from 'supertest';
+import { DataSource } from 'typeorm';
 import { WebSocket } from 'ws';
 import { createTestApp } from '../../../test/integration/helpers/create-test-app.js';
+import { User } from '../users/entities/user.entity.js';
 import { PresenceService } from './presence.service.js';
 
 describe('Realtime Chat Gateway', () => {
@@ -74,6 +77,42 @@ describe('Realtime Chat Gateway', () => {
             event: 'auth.ok',
             data: { userId, expiresAt: iat + 60 },
         });
+    });
+
+    it('lists the user as a participant after successful WebSocket auth', async () => {
+        const email = `user-${randomUUID()}@test.com`;
+        const usersRepository = app.get(DataSource).getRepository(User);
+        const server = app.getHttpServer();
+        const accessToken = jwt.sign({ sub: randomUUID() });
+
+        try {
+            const user = await usersRepository.save({
+                email,
+                passwordHash: 'password-hash',
+            });
+            const userId = user.id;
+            const iat = Math.floor(Date.now() / 1000);
+            const token = jwt.sign({ sub: userId, iat }, { expiresIn: 60 });
+
+            const result = await request(server)
+                .get('/chat/participants')
+                .set('Authorization', `Bearer ${accessToken}`)
+                .expect(200);
+            expect(result.body.data).not.toContainEqual({ id: userId, email });
+
+            await expect(auth(token)).resolves.toEqual({
+                event: 'auth.ok',
+                data: { userId, expiresAt: iat + 60 },
+            });
+
+            const participant = await request(server)
+                .get('/chat/participants')
+                .set('Authorization', `Bearer ${accessToken}`)
+                .expect(200);
+            expect(participant.body.data).toContainEqual({ id: userId, email });
+        } finally {
+            await usersRepository.delete({ email });
+        }
     });
 
     it('rejects an empty token with VALIDATION_ERROR', async () => {

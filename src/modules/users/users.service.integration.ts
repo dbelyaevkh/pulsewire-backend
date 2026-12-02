@@ -125,6 +125,48 @@ describe('UsersService Integration tests', () => {
         expect(user).toBeNull();
     });
 
+    it('sets chatJoinedAt on the first chat join', async () => {
+        try {
+            const user: User = await usersService.createUser(
+                email,
+                TEST_USER.passwordHash,
+            );
+
+            expect(user.chatJoinedAt).toBeNull();
+
+            await usersService.updateChatJoinedAtIfNeeded(user.id);
+
+            const savedUser: User | null = await usersRepository.findOneBy({
+                id: user.id,
+            });
+
+            expect(savedUser?.chatJoinedAt).toBeInstanceOf(Date);
+        } finally {
+            await usersRepository.delete({ email });
+        }
+    });
+
+    it('preserves chatJoinedAt when the user joins again', async () => {
+        try {
+            const user: User = await usersService.createUser(
+                email,
+                TEST_USER.passwordHash,
+            );
+            const chatJoinedAt = new Date('2025-01-01T00:00:00.000Z');
+            await usersRepository.update({ id: user.id }, { chatJoinedAt });
+
+            await usersService.updateChatJoinedAtIfNeeded(user.id);
+
+            const savedUser: User | null = await usersRepository.findOneBy({
+                id: user.id,
+            });
+
+            expect(savedUser?.chatJoinedAt).toEqual(chatJoinedAt);
+        } finally {
+            await usersRepository.delete({ email });
+        }
+    });
+
     it('rethrows an unexpected error during user creation', async () => {
         const error = new Error('Database unavailable');
         const user = new User();
