@@ -11,8 +11,14 @@ import { ResponseInterceptor } from '../../../src/common/interceptors/response.i
 import { AuthGuard } from '../../../src/modules/auth/guards/auth.guard.js';
 import { AccessTokenModule } from '../../../src/modules/access-token/access-token.module.js';
 import { ChatModule } from '../../../src/modules/chat/chat.module.js';
+import { RealtimeChatModule } from '../../../src/modules/realtime-chat/realtime-chat.module.js';
+import { WsAdapter } from '@nestjs/platform-ws';
 
-export async function createTestApp(): Promise<INestApplication> {
+export async function createTestApp(
+    webSocket: boolean = false,
+): Promise<INestApplication> {
+    const webSocketModules = webSocket ? [RealtimeChatModule] : [];
+
     const module = Test.createTestingModule({
         imports: [
             TypeOrmModule.forRoot(createTestDataSource().options),
@@ -24,6 +30,7 @@ export async function createTestApp(): Promise<INestApplication> {
             AuthModule,
             AccessTokenModule,
             ChatModule,
+            ...webSocketModules,
         ],
         providers: [
             { provide: APP_FILTER, useClass: AllExceptionsFilter },
@@ -35,6 +42,10 @@ export async function createTestApp(): Promise<INestApplication> {
     const moduleRef = await module.compile();
 
     const app = moduleRef.createNestApplication();
+
+    if (webSocket) {
+        app.useWebSocketAdapter(new WsAdapter(app));
+    }
 
     app.useGlobalPipes(
         new ValidationPipe({

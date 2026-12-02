@@ -1,0 +1,28 @@
+$kind: websocket-example
+name: VALIDATION_ERROR
+description: An empty token fails message validation.
+request:
+  url: "{{wsBaseUrl}}"
+response:
+  events:
+  - id: "1"
+    type: outgoing
+    contentType: json
+    content: |-
+      {
+        "event": "auth",
+        "data": {
+          "token": ""
+        }
+      }
+  - id: "2"
+    type: incoming
+    contentType: json
+    content: |-
+      {
+        "event": "error",
+        "data": {
+          "code": "VALIDATION_ERROR"
+        }
+      }
+order: 2000

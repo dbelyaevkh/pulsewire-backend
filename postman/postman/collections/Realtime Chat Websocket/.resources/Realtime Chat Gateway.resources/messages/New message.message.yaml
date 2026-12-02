@@ -1,0 +1,10 @@
+$kind: websocket-message
+content: |-
+  {
+    "event": "auth",
+    "data": {
+      "token": "{{accessToken}}"
+    }
+  }
+contentType: text
+order: 1000

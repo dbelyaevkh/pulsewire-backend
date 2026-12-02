@@ -1,8 +1,8 @@
 export class VerifiedAccessTokenDto {
     userId: string;
-    expiresAt: Date;
+    expiresAt: number;
 
-    static from(userId: string, expiresAt: Date) {
+    static from(userId: string, expiresAt: number) {
         return { userId, expiresAt };
     }
 }

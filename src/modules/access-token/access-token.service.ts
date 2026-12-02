@@ -73,9 +73,6 @@ export class AccessTokenService {
             throw new UnauthorizedException('Invalid access token');
         }
 
-        return VerifiedAccessTokenDto.from(
-            payload.sub,
-            new Date(payload.exp * 1000),
-        );
+        return VerifiedAccessTokenDto.from(payload.sub, payload.exp);
     }
 }

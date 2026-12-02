@@ -1,0 +1,29 @@
+$kind: websocket-example
+name: auth.ok
+description: A valid JWT returns the user ID and the token expiry as a Unix timestamp in seconds.
+request:
+  url: "{{wsBaseUrl}}"
+response:
+  events:
+  - id: "1"
+    type: outgoing
+    contentType: json
+    content: |-
+      {
+        "event": "auth",
+        "data": {
+          "token": "{{accessToken}}"
+        }
+      }
+  - id: "2"
+    type: incoming
+    contentType: json
+    content: |-
+      {
+        "event": "auth.ok",
+        "data": {
+          "userId": "550e8400-e29b-41d4-a716-446655440000",
+          "expiresAt": 1796212800
+        }
+      }
+order: 1000
