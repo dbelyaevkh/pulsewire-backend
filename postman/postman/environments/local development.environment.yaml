@@ -2,6 +2,8 @@ name: local development
 values:
   - key: baseUrl
     value: 'http://127.0.0.1:3000'
+  - key: wsBaseUrl
+    value: ''
   - key: accessToken
     value: ''
   - key: refreshToken

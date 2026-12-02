@@ -135,6 +135,7 @@ With the settings from `.env.example`, the server listens at <http://127.0.0.1:3
 ### API documentation
 
 After starting the application, open [Swagger UI](http://127.0.0.1:3000/swagger) or download the [OpenAPI JSON](http://127.0.0.1:3000/swagger/openapi.json).
+See [WebSocket API](#websocket-api) for the realtime connection and event contracts.
 
 ### Postman
 
@@ -154,6 +155,43 @@ After starting the application, open [Swagger UI](http://127.0.0.1:3000/swagger)
 
 To target a different server or port, set `baseUrl` in the selected environment
 without a trailing slash. Keep tokens and passwords out of committed exports.
+
+### WebSocket API
+
+1. Send `POST /auth/login` to obtain an access token.
+2. Connect to `ws://127.0.0.1:3000` with the default local settings. In Postman,
+   open the [Realtime Chat Websocket collection](postman/postman/collections/Realtime%20Chat%20Websocket/)
+   and connect using **Realtime Chat Gateway**. Update `wsBaseUrl` in the
+   active environment if the host or port changes.
+3. Send the following JSON frame. In Postman, the saved frame uses
+   `{{accessToken}}` from the active environment.
+
+```json
+{"event":"auth","data":{"token":"<accessToken>"}}
+```
+
+A successful response contains the authenticated user ID and the JWT expiration
+as a Unix timestamp in seconds.
+
+```json
+{"event":"auth.ok","data":{"userId":"550e8400-e29b-41d4-a716-446655440000","expiresAt":1796212800}}
+```
+
+After `POST /auth/refresh`, send another `auth` frame with the new access token
+on the same connection. The token must belong to the same user.
+
+Errors use the following frame format.
+
+```json
+{"event":"error","data":{"code":"INVALID_ACCESS_TOKEN"}}
+```
+
+| Code | Meaning |
+| --- | --- |
+| `VALIDATION_ERROR` | The `auth` payload fails validation, for example when `token` is empty. |
+| `INVALID_ACCESS_TOKEN` | The access token is invalid or expired. |
+| `USER_MISMATCH` | The access token belongs to a different user than the one already authenticated on this connection. |
+| `INTERNAL_SERVER_ERROR` | An unexpected error occurred while processing the event. |
 
 ### Chat participants
 

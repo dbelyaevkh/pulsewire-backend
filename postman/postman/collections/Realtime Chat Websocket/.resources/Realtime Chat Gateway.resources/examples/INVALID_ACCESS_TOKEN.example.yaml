@@ -1,0 +1,28 @@
+$kind: websocket-example
+name: INVALID_ACCESS_TOKEN
+description: An invalid or expired JWT returns the same error code.
+request:
+  url: "{{wsBaseUrl}}"
+response:
+  events:
+  - id: "1"
+    type: outgoing
+    contentType: json
+    content: |-
+      {
+        "event": "auth",
+        "data": {
+          "token": "invalid-token"
+        }
+      }
+  - id: "2"
+    type: incoming
+    contentType: json
+    content: |-
+      {
+        "event": "error",
+        "data": {
+          "code": "INVALID_ACCESS_TOKEN"
+        }
+      }
+order: 3000

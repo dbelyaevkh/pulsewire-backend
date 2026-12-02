@@ -11,6 +11,7 @@ import { AuthGuard } from './modules/auth/guards/auth.guard.js';
 import { AccessTokenModule } from './modules/access-token/access-token.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { ChatModule } from './modules/chat/chat.module.js';
+import { RealtimeChatModule } from './modules/realtime-chat/realtime-chat.module.js';
 
 @Module({
     imports: [
@@ -25,6 +26,7 @@ import { ChatModule } from './modules/chat/chat.module.js';
         AccessTokenModule,
         UsersModule,
         ChatModule,
+        RealtimeChatModule,
     ],
     providers: [
         { provide: APP_FILTER, useClass: AllExceptionsFilter },
